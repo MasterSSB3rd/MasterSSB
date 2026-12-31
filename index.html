@@ -672,8 +672,6 @@ btnLink.style.display = a.link ? '' : 'none';
 
         let currentGallery = null;
         let currentIndex = 0;
-        let autoplayTimer = null;
-        const AUTOPLAY_DELAY = 3500; // ms between slides
 
         function openLightbox(key) {
             currentGallery = galleryData[key];
@@ -682,28 +680,12 @@ btnLink.style.display = a.link ? '' : 'none';
             renderLightbox();
             document.getElementById('lightbox').classList.add('active');
             document.body.style.overflow = 'hidden';
-            startAutoplay();
         }
 
         function closeLightbox() {
             document.getElementById('lightbox').classList.remove('active');
             document.body.style.overflow = '';
             currentGallery = null;
-            stopAutoplay();
-        }
-
-        function startAutoplay() {
-            stopAutoplay();
-            if (currentGallery && currentGallery.images.length > 1) {
-                autoplayTimer = setInterval(() => changeSlide(1), AUTOPLAY_DELAY);
-            }
-        }
-
-        function stopAutoplay() {
-            if (autoplayTimer) {
-                clearInterval(autoplayTimer);
-                autoplayTimer = null;
-            }
         }
 
         // direction: +1 next, -1 previous. Wraps around infinitely in both directions.
@@ -712,13 +694,11 @@ btnLink.style.display = a.link ? '' : 'none';
             const total = currentGallery.images.length;
             currentIndex = (currentIndex + direction + total) % total;
             renderLightbox();
-            if (userTriggered) startAutoplay(); // reset the timer after a manual click
         }
 
         function goToSlide(index) {
             currentIndex = index;
             renderLightbox();
-            startAutoplay();
         }
 
         function renderLightbox() {
@@ -768,11 +748,6 @@ btnLink.style.display = a.link ? '' : 'none';
             if (e.key === 'ArrowLeft') changeSlide(-1, true);
             if (e.key === 'ArrowRight') changeSlide(1, true);
         });
-
-        // Pause the auto-loop while the visitor is looking closely / hovering the window
-        const lightboxWindowEl = document.querySelector('.lightbox-window');
-        lightboxWindowEl.addEventListener('mouseenter', stopAutoplay);
-        lightboxWindowEl.addEventListener('mouseleave', startAutoplay);
 
         // --- Dark Mode Script ---
         const themeBtn = document.getElementById('theme-btn');
