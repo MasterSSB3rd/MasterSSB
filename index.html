@@ -688,7 +688,6 @@ btnLink.style.display = a.link ? '' : 'none';
             currentGallery = null;
         }
 
-        // direction: +1 next, -1 previous. Wraps around infinitely in both directions.
         function changeSlide(direction, userTriggered) {
             if (!currentGallery) return;
             const total = currentGallery.images.length;
@@ -705,6 +704,7 @@ btnLink.style.display = a.link ? '' : 'none';
             if (!currentGallery) return;
             const total = currentGallery.images.length;
 
+            document.getElementById('lightbox-img').classList.remove('zoomed'); // new photo starts unzoomed
             document.getElementById('lightbox-img').src = currentGallery.images[currentIndex];
             document.getElementById('lightbox-title').textContent = currentGallery.title[currentLang];
             document.getElementById('lightbox-counter').textContent = (currentIndex + 1) + ' / ' + total;
@@ -732,6 +732,24 @@ btnLink.style.display = a.link ? '' : 'none';
             }
         }
 
+        // Zoom: click the big photo to zoom, move the mouse to look around
+        const zoomImg = document.getElementById('lightbox-img');
+
+        function moveZoom(e) {
+            const box = zoomImg.parentElement.getBoundingClientRect();
+            const x = (e.clientX - box.left - zoomImg.offsetLeft) / zoomImg.offsetWidth * 100;
+            const y = (e.clientY - box.top - zoomImg.offsetTop) / zoomImg.offsetHeight * 100;
+            zoomImg.style.transformOrigin = Math.min(100, Math.max(0, x)) + '% ' + Math.min(100, Math.max(0, y)) + '%';
+        }
+
+        zoomImg.addEventListener('click', e => {
+            moveZoom(e);
+            zoomImg.classList.toggle('zoomed');
+        });
+        zoomImg.addEventListener('pointermove', e => {
+            if (zoomImg.classList.contains('zoomed')) moveZoom(e);
+        });
+
         // Close when clicking the dark backdrop (outside the window)
         document.getElementById('lightbox').addEventListener('click', function(e) {
             if (e.target === this) closeLightbox();
@@ -748,6 +766,7 @@ btnLink.style.display = a.link ? '' : 'none';
             if (e.key === 'ArrowLeft') changeSlide(-1, true);
             if (e.key === 'ArrowRight') changeSlide(1, true);
         });
+
 
         // --- Dark Mode Script ---
         const themeBtn = document.getElementById('theme-btn');
